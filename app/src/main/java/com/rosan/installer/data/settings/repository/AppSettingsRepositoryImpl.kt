@@ -6,8 +6,6 @@ import android.os.Build
 import androidx.datastore.preferences.core.Preferences
 import com.rosan.installer.core.env.AppConfig
 import com.rosan.installer.data.settings.local.datastore.AppDataStore
-import com.rosan.installer.data.settings.mapper.resolveUiFamily
-import com.rosan.installer.data.settings.mapper.toLegacyUseMiuix
 import com.rosan.installer.domain.device.provider.DeviceCapabilityProvider
 import com.rosan.installer.domain.settings.model.app.NamedPackage
 import com.rosan.installer.domain.settings.model.app.SharedUid
@@ -17,16 +15,13 @@ import com.rosan.installer.domain.settings.model.config.NetworkSourceMode
 import com.rosan.installer.domain.settings.model.preferences.AppPreferences
 import com.rosan.installer.domain.settings.model.preferences.GithubUpdateChannel
 import com.rosan.installer.domain.settings.model.preferences.HttpProfile
-import com.rosan.installer.domain.settings.model.preferences.NetworkAppNameSource
 import com.rosan.installer.domain.settings.model.preferences.PredictiveBackAnimation
 import com.rosan.installer.domain.settings.model.preferences.PredictiveBackExitDirection
 import com.rosan.installer.domain.settings.model.preferences.RootMode
 import com.rosan.installer.domain.settings.model.preferences.SmartAuthorizerPreferences
-import com.rosan.installer.domain.settings.model.preferences.theme.MiuixOptions
 import com.rosan.installer.domain.settings.model.preferences.theme.PaletteStyle
 import com.rosan.installer.domain.settings.model.preferences.theme.ThemeColorSpec
 import com.rosan.installer.domain.settings.model.preferences.theme.ThemeMode
-import com.rosan.installer.domain.settings.model.preferences.theme.UiFamily
 import com.rosan.installer.domain.settings.repository.AppSettingsRepository
 import com.rosan.installer.domain.settings.repository.BooleanSetting
 import com.rosan.installer.domain.settings.repository.IntSetting
@@ -58,8 +53,6 @@ class AppSettingsRepositoryImpl(
             rawGithubUpdateChannel
         }
 
-        val uiFamily = resolveUiFamily(prefs[AppDataStore.UI_FAMILY], prefs[AppDataStore.UI_USE_MIUIX])
-
         // Map all preferences explicitly by key. Order no longer matters.
         AppPreferences(
             authorizer = Authorizer.fromValueOrDefault(
@@ -80,7 +73,7 @@ class AppSettingsRepositoryImpl(
             sdkCompareInMultiLine = prefs[AppDataStore.DIALOG_SDK_COMPARE_MULTI_LINE] ?: false,
             showOPPOSpecial = prefs[AppDataStore.DIALOG_SHOW_OPPO_SPECIAL] ?: false,
             checkAppSignature = prefs[AppDataStore.CHECK_APP_SIGNATURE] ?: true,
-            checkSourceStamp = prefs[AppDataStore.CHECK_SOURCE_STAMP] ?: true,
+            checkSplitPackageSignatures = prefs[AppDataStore.CHECK_SPLIT_PACKAGE_SIGNATURES] ?: false,
             showSignatureInfoOnMatch = prefs[AppDataStore.SHOW_SIGNATURE_INFO_ON_MATCH] ?: false,
             showSignatureDetails = prefs[AppDataStore.SHOW_SIGNATURE_DETAILS] ?: false,
             installerRequireBiometricAuth = BiometricAuthMode.fromValueOrDefault(
@@ -99,7 +92,7 @@ class AppSettingsRepositoryImpl(
                 value = prefs[AppDataStore.SMART_AUTHORIZER_CANDIDATES].orEmpty(),
                 isSessionInstallSupported = capabilityProvider.isSessionInstallSupported,
             ),
-            uiFamily = uiFamily,
+            showMiuixUI = prefs[AppDataStore.UI_USE_MIUIX] ?: false,
             preferSystemIcon = prefs[AppDataStore.PREFER_SYSTEM_ICON_FOR_INSTALL] ?: false,
             showLauncherIcon = prefs[AppDataStore.SHOW_LAUNCHER_ICON] ?: true,
             userSetLSPosedActive = prefs[AppDataStore.USER_SET_LSPOSED_ACTIVE] ?: false,
@@ -135,8 +128,6 @@ class AppSettingsRepositoryImpl(
             ),
             networkSourceModeWarningAcknowledged =
                 prefs[AppDataStore.NETWORK_SOURCE_MODE_WARNING_ACKNOWLEDGED] ?: false,
-            networkLoadAppIcon = prefs[AppDataStore.NETWORK_LOAD_APP_ICON] ?: false,
-            networkAppNameSource = NetworkAppNameSource.fromValue(prefs[AppDataStore.NETWORK_APP_NAME_SOURCE]),
             // Updater
             allowInternetAccess = prefs[AppDataStore.ALLOW_INTERNET_ACCESS] ?: true,
             githubUpdateChannel = githubUpdateChannel,
@@ -155,29 +146,25 @@ class AppSettingsRepositoryImpl(
             labRespectPlatformInstallPolicy =
                 AppConfig.isRespectPlatformInstallPolicyAvailable &&
                     (prefs[AppDataStore.LAB_RESPECT_PLATFORM_INSTALL_POLICY] ?: false),
-            labShizukuNonAdbInstall = prefs[AppDataStore.LAB_SHIZUKU_NON_ADB_INSTALL] ?: false,
-            labEnableAbiOverride = prefs[AppDataStore.LAB_ENABLE_ABI_OVERRIDE] ?: false,
-            labTryDifferentArchitecture = prefs[AppDataStore.LAB_TRY_DIFFERENT_ARCHITECTURE] ?: false,
             enableFileLogging = prefs[AppDataStore.ENABLE_FILE_LOGGING] ?: true,
             // UI State
             themeMode = ThemeMode.fromValueOrDefault(prefs[AppDataStore.THEME_MODE] ?: ThemeMode.SYSTEM.name),
-            useAmoled = prefs[AppDataStore.THEME_USE_AMOLED] ?: false,
             paletteStyle = PaletteStyle.fromValueOrDefault(
                 prefs[AppDataStore.THEME_PALETTE_STYLE] ?: PaletteStyle.TonalSpot.name,
             ),
             colorSpec = ThemeColorSpec.fromValueOrDefault(prefs[AppDataStore.THEME_COLOR_SPEC] ?: ThemeColorSpec.SPEC_2025.name),
             useDynamicColor = prefs[AppDataStore.THEME_USE_DYNAMIC_COLOR] ?: true,
-            miuixOptions = MiuixOptions(
-                useMonet = prefs[AppDataStore.UI_USE_MIUIX_MONET] ?: false,
-                useOs4 = prefs[AppDataStore.UI_USE_MIUIX_OS4] ?: false,
-            ),
+            useMiuixMonet = prefs[AppDataStore.UI_USE_MIUIX_MONET] ?: false,
             useAppleFloatingBar = prefs[AppDataStore.UI_USE_APPLE_FLOATING_BAR] ?: false,
             seedColorInt = prefs[AppDataStore.THEME_SEED_COLOR] ?: DEFAULT_SEED_COLOR,
-            wallpaperSeedColorInt = prefs[AppDataStore.THEME_WALLPAPER_SEED_COLOR] ?: 0,
             useDynColorFollowPkgIcon = prefs[AppDataStore.UI_DYN_COLOR_FOLLOW_PKG_ICON] ?: false,
             useDynColorFollowPkgIconForLiveActivity = prefs[AppDataStore.LIVE_ACTIVITY_DYN_COLOR_FOLLOW_PKG_ICON] ?: false,
-            // Every UI family follows the stored preference; OS4 glass falls back to solid surfaces without blur.
-            useBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && (prefs[AppDataStore.UI_USE_BLUR] ?: true),
+            useBlur = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                prefs[AppDataStore.UI_USE_BLUR]
+                    ?: true
+            } else {
+                false
+            },
             predictiveBackAnimation = PredictiveBackAnimation.fromValueOrDefault(
                 prefs[AppDataStore.PREDICTIVE_BACK_ANIMATION] ?: PredictiveBackAnimation.MIUIX.value,
             ),
@@ -226,8 +213,6 @@ class AppSettingsRepositoryImpl(
 
     override suspend fun updateUninstallFlags(transform: (Int) -> Int) = appDataStore.updateUninstallFlags(transform)
 
-    override suspend fun putUiFamily(family: UiFamily) = appDataStore.putUiFamily(family.name, family.toLegacyUseMiuix())
-
     private fun stringKey(setting: StringSetting): Preferences.Key<String> = when (setting) {
         StringSetting.ThemeMode -> AppDataStore.THEME_MODE
         StringSetting.ThemePaletteStyle -> AppDataStore.THEME_PALETTE_STYLE
@@ -237,7 +222,6 @@ class AppSettingsRepositoryImpl(
         StringSetting.ApplyOrderType -> AppDataStore.APPLY_ORDER_TYPE
         StringSetting.LabRootImplementation -> AppDataStore.LAB_ROOT_IMPLEMENTATION
         StringSetting.LabHttpProfile -> AppDataStore.LAB_HTTP_PROFILE
-        StringSetting.NetworkAppNameSource -> AppDataStore.NETWORK_APP_NAME_SOURCE
         StringSetting.NetworkSourceMode -> AppDataStore.NETWORK_SOURCE_MODE
         StringSetting.PredictiveBackAnimation -> AppDataStore.PREDICTIVE_BACK_ANIMATION
         StringSetting.PredictiveBackExitDirection -> AppDataStore.PREDICTIVE_BACK_EXIT_DIRECTION
@@ -249,7 +233,6 @@ class AppSettingsRepositoryImpl(
 
     private fun intKey(setting: IntSetting): Preferences.Key<Int> = when (setting) {
         IntSetting.ThemeSeedColor -> AppDataStore.THEME_SEED_COLOR
-        IntSetting.ThemeWallpaperSeedColor -> AppDataStore.THEME_WALLPAPER_SEED_COLOR
         IntSetting.ShowMiIslandBlockingInterval -> AppDataStore.SHOW_MI_ISLAND_BLOCKING_INTERVAL_MS
         IntSetting.NotificationSuccessAutoClearSeconds -> AppDataStore.NOTIFICATION_SUCCESS_AUTO_CLEAR_SECONDS
         IntSetting.CloseSessionCountdown -> AppDataStore.CLOSE_SESSION_COUNTDOWN
@@ -262,15 +245,11 @@ class AppSettingsRepositoryImpl(
         BooleanSetting.NetworkSourceModeWarningAcknowledged ->
             AppDataStore.NETWORK_SOURCE_MODE_WARNING_ACKNOWLEDGED
 
-        BooleanSetting.NetworkLoadAppIcon -> AppDataStore.NETWORK_LOAD_APP_ICON
-
         BooleanSetting.UiUseBlur -> AppDataStore.UI_USE_BLUR
-
-        BooleanSetting.ThemeUseAmoled -> AppDataStore.THEME_USE_AMOLED
 
         BooleanSetting.ThemeUseDynamicColor -> AppDataStore.THEME_USE_DYNAMIC_COLOR
 
-        BooleanSetting.UiUseMiuixOs4 -> AppDataStore.UI_USE_MIUIX_OS4
+        BooleanSetting.UiUseMiuix -> AppDataStore.UI_USE_MIUIX
 
         BooleanSetting.UiUseMiuixMonet -> AppDataStore.UI_USE_MIUIX_MONET
 
@@ -334,7 +313,7 @@ class AppSettingsRepositoryImpl(
 
         BooleanSetting.CheckAppSignature -> AppDataStore.CHECK_APP_SIGNATURE
 
-        BooleanSetting.CheckSourceStamp -> AppDataStore.CHECK_SOURCE_STAMP
+        BooleanSetting.CheckSplitPackageSignatures -> AppDataStore.CHECK_SPLIT_PACKAGE_SIGNATURES
 
         BooleanSetting.ShowSignatureInfoOnMatch -> AppDataStore.SHOW_SIGNATURE_INFO_ON_MATCH
 
@@ -364,12 +343,6 @@ class AppSettingsRepositoryImpl(
 
         BooleanSetting.LabRespectPlatformInstallPolicy -> AppDataStore.LAB_RESPECT_PLATFORM_INSTALL_POLICY
 
-        BooleanSetting.LabShizukuNonAdbInstall -> AppDataStore.LAB_SHIZUKU_NON_ADB_INSTALL
-
-        BooleanSetting.LabEnableAbiOverride -> AppDataStore.LAB_ENABLE_ABI_OVERRIDE
-
-        BooleanSetting.LabTryDifferentArchitecture -> AppDataStore.LAB_TRY_DIFFERENT_ARCHITECTURE
-
         BooleanSetting.DetectXposedModule -> AppDataStore.DETECT_XPOSED_MODULE
 
         BooleanSetting.QuickOpenLSPosed -> AppDataStore.QUICK_OPEN_LSPOSED
@@ -388,6 +361,6 @@ class AppSettingsRepositoryImpl(
     }
 
     private companion object {
-        private const val DEFAULT_SEED_COLOR = 0xFF4A672D.toInt()
+        private const val DEFAULT_SEED_COLOR = 0xFF6750A4.toInt()
     }
 }

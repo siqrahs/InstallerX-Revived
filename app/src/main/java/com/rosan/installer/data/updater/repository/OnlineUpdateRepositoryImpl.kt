@@ -15,6 +15,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -35,8 +36,8 @@ class OnlineUpdateRepositoryImpl(
         private const val REPO_NAME = "InstallerX-Revived"
     }
 
-    override val updateInfoFlow: StateFlow<UpdateInfo?>
-        field = MutableStateFlow<UpdateInfo?>(null)
+    private val _updateInfoFlow = MutableStateFlow<UpdateInfo?>(null)
+    override val updateInfoFlow: StateFlow<UpdateInfo?> = _updateInfoFlow.asStateFlow()
 
     private var hasChecked = false
     private val updateMutex = Mutex()
@@ -45,14 +46,14 @@ class OnlineUpdateRepositoryImpl(
         // If force check not required, and has checked, return cached value
         if (!force && hasChecked) {
             Timber.d("checkUpdate: Returning cached UpdateInfo")
-            return@withContext updateInfoFlow.value
+            return@withContext _updateInfoFlow.value
         }
 
         // Use mutex lock to prevent concurrent execution
         updateMutex.withLock {
             // Check again after acquiring lock
             if (!force && hasChecked) {
-                return@withContext updateInfoFlow.value
+                return@withContext _updateInfoFlow.value
             }
 
             try {
@@ -70,7 +71,7 @@ class OnlineUpdateRepositoryImpl(
                             "isDebug=${AppConfig.isDebug}, LEVEL=${AppConfig.LEVEL}, " +
                             "package=${context.packageName}",
                     )
-                    updateInfoFlow.value = null
+                    _updateInfoFlow.value = null
                     hasChecked = false
                     return@withLock null
                 }
@@ -118,7 +119,7 @@ class OnlineUpdateRepositoryImpl(
                 )
 
                 // Cache result and mark as checked
-                updateInfoFlow.value = updateInfo
+                _updateInfoFlow.value = updateInfo
                 hasChecked = true
 
                 return@withContext updateInfo

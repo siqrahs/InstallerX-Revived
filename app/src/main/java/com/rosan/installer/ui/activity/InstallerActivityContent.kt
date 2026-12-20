@@ -7,13 +7,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.domain.session.repository.InstallerSessionRepository
+import com.rosan.installer.domain.settings.model.preferences.ThemeState
 import com.rosan.installer.domain.settings.provider.ThemeStateProvider
-import com.rosan.installer.ui.family.host
+import com.rosan.installer.ui.page.main.installer.InstallerPage
+import com.rosan.installer.ui.page.miuix.installer.MiuixInstallerPage
 import com.rosan.installer.ui.theme.InstallerTheme
 import com.rosan.installer.ui.theme.isPhoneDevice
 import com.rosan.installer.ui.util.requestPortraitOrientationOnPhoneSafely
@@ -21,7 +23,7 @@ import org.koin.compose.koinInject
 
 @Composable
 fun InstallerActivityContent(session: InstallerSessionRepository, themeStateProvider: ThemeStateProvider = koinInject()) {
-    val uiState by themeStateProvider.themeStateFlow.collectAsStateWithLifecycle()
+    val uiState by themeStateProvider.themeStateFlow.collectAsState(initial = ThemeState())
     if (!uiState.isLoaded) return
 
     val context = LocalContext.current
@@ -31,17 +33,20 @@ fun InstallerActivityContent(session: InstallerSessionRepository, themeStateProv
     }
 
     InstallerTheme(
-        uiFamily = uiState.uiFamily,
-        // Do not use OS4 style in installation
-        miuixOptions = uiState.miuixOptions.copy(useOs4 = false),
+        useMiuix = uiState.useMiuix,
         themeMode = uiState.themeMode,
         paletteStyle = uiState.paletteStyle,
         colorSpec = uiState.colorSpec,
         useDynamicColor = uiState.useDynamicColor,
+        useMiuixMonet = uiState.useMiuixMonet,
         seedColor = androidx.compose.ui.graphics.Color(uiState.seedColor),
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            uiState.uiFamily.host().InstallerPage(session)
+            if (uiState.useMiuix) {
+                MiuixInstallerPage(session)
+            } else {
+                InstallerPage(session)
+            }
         }
     }
 }

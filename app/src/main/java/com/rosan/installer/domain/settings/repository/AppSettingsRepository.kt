@@ -5,7 +5,6 @@ package com.rosan.installer.domain.settings.repository
 import com.rosan.installer.domain.settings.model.app.NamedPackage
 import com.rosan.installer.domain.settings.model.app.SharedUid
 import com.rosan.installer.domain.settings.model.preferences.AppPreferences
-import com.rosan.installer.domain.settings.model.preferences.theme.UiFamily
 import kotlinx.coroutines.flow.Flow
 
 enum class StringSetting {
@@ -18,7 +17,6 @@ enum class StringSetting {
     LabRootImplementation,
     LabHttpProfile,
     NetworkSourceMode,
-    NetworkAppNameSource,
     PredictiveBackAnimation,
     PredictiveBackExitDirection,
     GithubUpdateChannel,
@@ -29,7 +27,6 @@ enum class StringSetting {
 
 enum class IntSetting {
     ThemeSeedColor,
-    ThemeWallpaperSeedColor,
     ShowMiIslandBlockingInterval,
     NotificationSuccessAutoClearSeconds,
     CloseSessionCountdown,
@@ -39,11 +36,9 @@ enum class IntSetting {
 enum class BooleanSetting {
     AllowInternetAccess,
     NetworkSourceModeWarningAcknowledged,
-    NetworkLoadAppIcon,
     UiUseBlur,
-    ThemeUseAmoled,
     ThemeUseDynamicColor,
-    UiUseMiuixOs4,
+    UiUseMiuix,
     UiUseMiuixMonet,
     UiUseAppleFloatingBar,
     UiDynColorFollowPkgIcon,
@@ -74,7 +69,7 @@ enum class BooleanSetting {
     DialogDisableNotificationOnDismiss,
     DialogShowOppoSpecial,
     CheckAppSignature,
-    CheckSourceStamp,
+    CheckSplitPackageSignatures,
     ShowSignatureInfoOnMatch,
     ShowSignatureDetails,
     DialogAutoSilentInstall,
@@ -89,9 +84,6 @@ enum class BooleanSetting {
     LabShowInstallInitiator,
     LabInstallWithoutUserAction,
     LabRespectPlatformInstallPolicy,
-    LabShizukuNonAdbInstall,
-    LabEnableAbiOverride,
-    LabTryDifferentArchitecture,
     DetectXposedModule,
     QuickOpenLSPosed,
     EnableFileLogging,
@@ -127,6 +119,4 @@ interface AppSettingsRepository {
     fun getSharedUidList(setting: SharedUidListSetting, default: List<SharedUid> = emptyList()): Flow<List<SharedUid>>
 
     suspend fun updateUninstallFlags(transform: (Int) -> Int)
-
-    suspend fun putUiFamily(family: UiFamily)
 }

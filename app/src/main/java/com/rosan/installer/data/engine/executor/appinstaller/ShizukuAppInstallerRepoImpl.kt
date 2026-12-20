@@ -7,16 +7,14 @@ import android.os.IBinder
 import com.rosan.installer.core.reflection.ReflectionProvider
 import com.rosan.installer.domain.device.provider.DeviceCapabilityProvider
 import com.rosan.installer.domain.privileged.provider.PostInstallTaskProvider
-import com.rosan.installer.domain.settings.repository.AppSettingsRepository
 import com.rosan.installer.framework.privileged.core.execution.authorization.requireShizukuPermissionGranted
 import rikka.shizuku.ShizukuBinderWrapper
 
-open class ShizukuAppInstallerRepoImpl(
+class ShizukuAppInstallerRepoImpl(
     context: Context,
     reflect: ReflectionProvider,
     capabilityProvider: DeviceCapabilityProvider,
     postInstallTaskProvider: PostInstallTaskProvider,
-    appSettingsRepo: AppSettingsRepository,
-) : IBinderAppInstallerRepoImpl(context, reflect, capabilityProvider, postInstallTaskProvider, appSettingsRepo) {
+) : IBinderAppInstallerRepoImpl(context, reflect, capabilityProvider, postInstallTaskProvider) {
     override suspend fun iBinderWrapper(iBinder: IBinder): IBinder = requireShizukuPermissionGranted { ShizukuBinderWrapper(iBinder) }
 }

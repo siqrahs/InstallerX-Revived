@@ -13,9 +13,10 @@ import com.rosan.installer.domain.session.model.SelectInstallEntity
 /**
  * Signature matcher.
  */
-class SignatureMatcher {
+class SignatureMatcher(private val installedPackageSignatureReader: InstalledPackageSignatureReader) {
     fun match(baseEntity: AppEntity.BaseEntity?, installedInfo: InstalledAppInfo?): SignatureMatchStatus = baseEntity.analyzePackageSignatureMatch(
         installedInfo = installedInfo,
+        hasSigningCertificate = installedPackageSignatureReader::hasSigningCertificate,
     )
 
     fun analyzeSelection(

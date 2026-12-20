@@ -4,7 +4,6 @@ package com.rosan.installer.data.session.repository
 
 import android.app.Activity
 import android.content.IntentSender
-import android.os.Process
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -75,9 +74,9 @@ class InstallerSessionRepositoryImpl(override val id: String, private val onClos
         sendAction(Action.Analyse)
     }
 
-    override fun install(triggerAuth: Boolean, background: Boolean) {
-        Timber.d("[id=$id] install() called (triggerAuth=$triggerAuth, background=$background). Emitting Action.Install.")
-        sendAction(Action.Install(triggerAuth, background))
+    override fun install(triggerAuth: Boolean) {
+        Timber.d("[id=$id] install() called. Emitting Action.Install.")
+        sendAction(Action.Install(triggerAuth))
     }
 
     override fun installMultiple(entities: List<SelectInstallEntity>, triggerAuth: Boolean) {
@@ -96,15 +95,7 @@ class InstallerSessionRepositoryImpl(override val id: String, private val onClos
 
     override fun uninstall(packageName: String) {
         // Store the info for handlers like ForegroundInfoHandler to access
-        uninstallInfo.update { current ->
-            if (current != null) {
-                check(current.packageName == packageName) { "Uninstall package does not match the resolved request" }
-                current
-            } else {
-                // In-app uninstall-and-retry requests have no external user extra.
-                UninstallInfo(packageName, userId = Process.myUid() / 100000)
-            }
-        }
+        this.uninstallInfo.value = UninstallInfo(packageName)
         Timber.d("[id=$id] uninstall() called for $packageName. Emitting Action.Uninstall.")
         // Emit the action for the ActionHandler to process
         sendAction(Action.Uninstall(packageName))
@@ -210,17 +201,16 @@ class InstallerSessionRepositoryImpl(override val id: String, private val onClos
          * **This usually call from viewModel**
          *
          * @param triggerAuth request or not request user biometric auth
-         * @param background request backgrounding the session after auth succeeds
-         * @see com.rosan.installer.ui.feature.installer.InstallerViewAction.Install
+         * @see com.rosan.installer.ui.page.main.installer.InstallerViewAction.Install
          * @see com.rosan.installer.data.session.handler.ActionHandler.handleSingleInstall
          */
-        data class Install(val triggerAuth: Boolean, val background: Boolean = false) : Action
+        data class Install(val triggerAuth: Boolean) : Action
 
         /**
          * Install multiple module/apk
          *
          * **This usually call from viewModel**
-         * @see com.rosan.installer.ui.feature.installer.InstallerViewAction.InstallMultiple
+         * @see com.rosan.installer.ui.page.main.installer.InstallerViewAction.InstallMultiple
          * @see com.rosan.installer.data.session.handler.ActionHandler.handleMultiInstall
          */
         data class InstallMultiple(val triggerAuth: Boolean) : Action

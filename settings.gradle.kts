@@ -1,5 +1,3 @@
-enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
-
 pluginManagement {
     includeBuild("build-plugins")
     repositories {
@@ -21,10 +19,10 @@ plugins {
     dependencySubstitution {
         substitute(module("top.yukonga.miuix.kmp:miuix-core-android")).using(project(":miuix-core"))
         substitute(module("top.yukonga.miuix.kmp:miuix-ui-android")).using(project(":miuix-ui"))
-        substitute(module("top.yukonga.miuix.kmp:miuix-material-android")).using(project(":miuix-material"))
+        substitute(module("top.yukonga.miuix.kmp:miuix-shader-android")).using(project(":miuix-shader"))
         substitute(module("top.yukonga.miuix.kmp:miuix-blur-android")).using(project(":miuix-blur"))
         substitute(module("top.yukonga.miuix.kmp:miuix-preference-android")).using(project(":miuix-preference"))
-        substitute(module("top.yukonga.miuix.kmp:miuix-icons-symbol-android")).using(project(":miuix-icons-symbol"))
+        substitute(module("top.yukonga.miuix.kmp:miuix-icons-android")).using(project(":miuix-icons"))
         substitute(module("top.yukonga.miuix.kmp:miuix-navigation3-ui-android")).using(project(":miuix-nav"))
     }
 }*/
@@ -81,8 +79,5 @@ include(
     ":app",
     ":app-process",
     ":hidden-api",
-    ":ui-core",
-    ":ui-md3",
-    ":ui-miuix",
 )
 include(":baselineprofile")

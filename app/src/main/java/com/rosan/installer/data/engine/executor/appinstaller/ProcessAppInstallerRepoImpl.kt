@@ -3,7 +3,6 @@
 package com.rosan.installer.data.engine.executor.appinstaller
 
 import android.content.Context
-import android.content.pm.PackageInfo
 import android.os.IBinder
 import com.rosan.installer.core.reflection.ReflectionProvider
 import com.rosan.installer.domain.device.provider.DeviceCapabilityProvider
@@ -14,7 +13,6 @@ import com.rosan.installer.domain.engine.model.install.InstallWriteProgress
 import com.rosan.installer.domain.privileged.provider.PostInstallTaskProvider
 import com.rosan.installer.domain.settings.model.config.Authorizer
 import com.rosan.installer.domain.settings.model.config.ConfigModel
-import com.rosan.installer.domain.settings.repository.AppSettingsRepository
 import com.rosan.installer.framework.privileged.core.execution.authorization.requireCustomizeAuthorizer
 import com.rosan.installer.framework.privileged.core.infrastructure.process.AppProcessTerminal
 import com.rosan.installer.framework.privileged.core.infrastructure.process.SHELL_SH
@@ -28,8 +26,7 @@ class ProcessAppInstallerRepoImpl(
     reflect: ReflectionProvider,
     capabilityProvider: DeviceCapabilityProvider,
     postInstallTaskProvider: PostInstallTaskProvider,
-    appSettingsRepo: AppSettingsRepository,
-) : IBinderAppInstallerRepoImpl(context, reflect, capabilityProvider, postInstallTaskProvider, appSettingsRepo) {
+) : IBinderAppInstallerRepoImpl(context, reflect, capabilityProvider, postInstallTaskProvider) {
     private var localService: ProcessHookRecycler.HookedUserService? = null
 
     override suspend fun doInstallWork(
@@ -56,12 +53,8 @@ class ProcessAppInstallerRepoImpl(
         )
     }
 
-    override suspend fun getUninstallPackageInfo(config: ConfigModel, packageName: String, userId: Int, flags: Long): PackageInfo = runWithProcess(config) {
-        super.getUninstallPackageInfo(config, packageName, userId, flags)
-    }
-
-    override suspend fun doUninstallWork(config: ConfigModel, packageName: String, userId: Int) = runWithProcess(config) {
-        super.doUninstallWork(config, packageName, userId)
+    override suspend fun doUninstallWork(config: ConfigModel, packageName: String) = runWithProcess(config) {
+        super.doUninstallWork(config, packageName)
     }
 
     override suspend fun approveSession(config: ConfigModel, sessionId: Int, granted: Boolean) = runWithProcess(config) {

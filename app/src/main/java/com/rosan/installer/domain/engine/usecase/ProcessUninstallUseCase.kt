@@ -26,10 +26,10 @@ class ProcessUninstallUseCase(
     /**
      * Executes the uninstallation work.
      */
-    suspend operator fun invoke(config: ConfigModel, packageName: String, userId: Int) {
+    suspend operator fun invoke(config: ConfigModel, packageName: String) {
         val installed = installedAppInfoProvider.getByPackageName(packageName)
         val result = runCatching {
-            appInstaller.doUninstallWork(config, packageName, userId)
+            appInstaller.doUninstallWork(config, packageName)
         }
 
         runCatching {

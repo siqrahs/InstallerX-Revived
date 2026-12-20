@@ -1,5 +1,6 @@
 import com.mikepenz.aboutlibraries.plugin.DuplicateMode
 import com.mikepenz.aboutlibraries.plugin.DuplicateRule
+import java.io.File
 import java.util.Properties
 
 plugins {
@@ -7,7 +8,7 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.installerx.compose)
+    alias(libs.plugins.compose.compiler)
     alias(libs.plugins.aboutLibraries)
     alias(libs.plugins.baselineprofile)
 }
@@ -126,6 +127,7 @@ android {
 
     buildFeatures {
         buildConfig = true
+        compose = true
         aidl = true
     }
 
@@ -202,15 +204,13 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
 
     implementation(libs.commons.compress)
-    implementation(libs.xz)
     implementation(libs.androidx.profileinstaller)
     implementation(files(apksignerJar))
-    "baselineProfile"(projects.baselineprofile)
-    compileOnly(projects.hiddenApi)
+    "baselineProfile"(project(":baselineprofile"))
+    compileOnly(project(":hidden-api"))
     implementation(libs.androidx.core)
     implementation(libs.androidx.biometric)
     implementation(libs.androidx.lifecycle)
-    implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.splashscreen)
@@ -226,6 +226,7 @@ dependencies {
             exclude(group = "androidx.navigation", module = "navigationevent-compose")
         }*/
 
+    implementation(libs.compose.materialIcons)
     // Preview support only for debug builds
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
@@ -250,10 +251,7 @@ dependencies {
 
     implementation(libs.iamr0s.dhizuku.api)
 
-    implementation(projects.appProcess)
-    implementation(projects.uiCore)
-    implementation(projects.uiMd3)
-    implementation(projects.uiMiuix)
+    implementation(project(":app-process"))
 
     // aboutlibraries
     implementation(libs.aboutlibraries.core)
@@ -265,10 +263,10 @@ dependencies {
     // miuix
     implementation(libs.miuix.core)
     implementation(libs.miuix.ui)
-    implementation(libs.miuix.material)
+    implementation(libs.miuix.shader)
     implementation(libs.miuix.blur)
-    implementation(libs.miuix.glass)
     implementation(libs.miuix.preference)
+    implementation(libs.miuix.icons)
     implementation(libs.miuix.navigation)
 
     // okhttp

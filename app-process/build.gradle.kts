@@ -12,7 +12,7 @@ android {
 }
 
 dependencies {
-    compileOnly(projects.hiddenApi)
+    compileOnly(project(":hidden-api"))
     compileOnly(libs.androidx.annotation)
 
     implementation(libs.commons.cli)

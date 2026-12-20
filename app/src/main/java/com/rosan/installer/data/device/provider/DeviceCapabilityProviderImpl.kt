@@ -28,6 +28,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import rikka.shizuku.Shizuku
@@ -142,25 +143,25 @@ class DeviceCapabilityProviderImpl(private val context: Context, private val ref
     override var isLSPosedActive: Boolean = false
 
     // --- Shizuku Dynamic Flow ---
-    override val shizukuModeFlow: StateFlow<ShizukuMode>
-        field = MutableStateFlow(ShizukuMode.NONE)
+    private val _shizukuModeFlow = MutableStateFlow(ShizukuMode.NONE)
+    override val shizukuModeFlow: StateFlow<ShizukuMode> = _shizukuModeFlow.asStateFlow()
 
-    override val shizukuAuthorizedFlow: StateFlow<Boolean>
-        field = MutableStateFlow(false)
+    private val _shizukuAuthorizedFlow = MutableStateFlow(false)
+    override val shizukuAuthorizedFlow: StateFlow<Boolean> = _shizukuAuthorizedFlow.asStateFlow()
 
     // --- Dhizuku Dynamic Flow ---
-    override val dhizukuAvailableFlow: StateFlow<Boolean>
-        field = MutableStateFlow(false)
+    private val _dhizukuAvailableFlow = MutableStateFlow(false)
+    override val dhizukuAvailableFlow: StateFlow<Boolean> = _dhizukuAvailableFlow.asStateFlow()
 
-    override val dhizukuAuthorizedFlow: StateFlow<Boolean>
-        field = MutableStateFlow(false)
+    private val _dhizukuAuthorizedFlow = MutableStateFlow(false)
+    override val dhizukuAuthorizedFlow: StateFlow<Boolean> = _dhizukuAuthorizedFlow.asStateFlow()
 
     // --- Root Dynamic Flow ---
-    override val rootModeFlow: StateFlow<RootMode>
-        field = MutableStateFlow(RootMode.None)
+    private val _rootModeFlow = MutableStateFlow(RootMode.None)
+    override val rootModeFlow: StateFlow<RootMode> = _rootModeFlow.asStateFlow()
 
-    override val defaultInstallerFlow: StateFlow<String>
-        field = MutableStateFlow("Unknown")
+    private val _defaultInstallerFlow = MutableStateFlow("Unknown")
+    override val defaultInstallerFlow: StateFlow<String> = _defaultInstallerFlow.asStateFlow()
 
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
@@ -171,8 +172,8 @@ class DeviceCapabilityProviderImpl(private val context: Context, private val ref
         }
 
         Shizuku.addBinderDeadListener {
-            shizukuModeFlow.value = ShizukuMode.NONE
-            shizukuAuthorizedFlow.value = false
+            _shizukuModeFlow.value = ShizukuMode.NONE
+            _shizukuAuthorizedFlow.value = false
             Timber.d("Shizuku binder is dead. Status updated to NONE.")
         }
 
@@ -183,7 +184,7 @@ class DeviceCapabilityProviderImpl(private val context: Context, private val ref
         updateShizukuModeInternal()
         updateDefaultInstallerInternal()
         scope.launch(Dispatchers.IO) {
-            rootModeFlow.value = detectRootMode()
+            _rootModeFlow.value = detectRootMode()
             updateDhizukuStatusInternal()
         }
     }
@@ -197,7 +198,7 @@ class DeviceCapabilityProviderImpl(private val context: Context, private val ref
             )
         val resolveInfo =
             context.packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
-        defaultInstallerFlow.value =
+        _defaultInstallerFlow.value =
             resolveInfo?.activityInfo?.let { "${it.packageName}/${it.name}" } ?: "Unknown"
     }
 
@@ -207,18 +208,18 @@ class DeviceCapabilityProviderImpl(private val context: Context, private val ref
             try {
                 if (Shizuku.pingBinder()) {
                     val mode = ShizukuMode.fromUid(Shizuku.getUid())
-                    shizukuModeFlow.value = mode
-                    shizukuAuthorizedFlow.value =
+                    _shizukuModeFlow.value = mode
+                    _shizukuAuthorizedFlow.value =
                         Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
                     Timber.d("Shizuku binder received. Status updated to: $mode")
                 } else {
-                    shizukuModeFlow.value = ShizukuMode.NONE
-                    shizukuAuthorizedFlow.value = false
+                    _shizukuModeFlow.value = ShizukuMode.NONE
+                    _shizukuAuthorizedFlow.value = false
                 }
             } catch (e: Exception) {
                 Timber.e(e, "Failed to parse Shizuku UID or check permission.")
-                shizukuModeFlow.value = ShizukuMode.NONE
-                shizukuAuthorizedFlow.value = false
+                _shizukuModeFlow.value = ShizukuMode.NONE
+                _shizukuAuthorizedFlow.value = false
             }
         }
     }
@@ -227,9 +228,9 @@ class DeviceCapabilityProviderImpl(private val context: Context, private val ref
         try {
             // Dhizuku.init() performs IPC and ContentResolver query, must be called on IO thread
             val available = Dhizuku.init(context)
-            dhizukuAvailableFlow.value = available
+            _dhizukuAvailableFlow.value = available
 
-            dhizukuAuthorizedFlow.value = if (available) {
+            _dhizukuAuthorizedFlow.value = if (available) {
                 Dhizuku.isPermissionGranted()
             } else {
                 false
@@ -237,8 +238,8 @@ class DeviceCapabilityProviderImpl(private val context: Context, private val ref
             Timber.d("Dhizuku status updated. Available: $available")
         } catch (e: Exception) {
             Timber.e(e, "Failed to check Dhizuku status.")
-            dhizukuAvailableFlow.value = false
-            dhizukuAuthorizedFlow.value = false
+            _dhizukuAvailableFlow.value = false
+            _dhizukuAuthorizedFlow.value = false
         }
     }
 
