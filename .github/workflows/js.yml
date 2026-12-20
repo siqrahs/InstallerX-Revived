@@ -27,6 +27,9 @@ jobs:
           ROOT_DIR=$(ls -A /tmp/ext | head -n 1)
           mv /tmp/ext/"$ROOT_DIR"/* /tmp/ext/"$ROOT_DIR"/.[!.]* . 2>/dev/null || true
 
+          # Hapus .github dari hasil ekstrak agar tidak ditolak karena scope workflows
+          rm -rf .github
+
       - name: Force push fresh state
         run: |
           git config user.name "github-actions[bot]"
